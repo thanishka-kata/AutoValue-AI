@@ -1,0 +1,25 @@
+{
+    "model_name": "Linear Regression",
+    "features": [
+        "year",
+        "km_driven",
+        "car_age",
+        "annual_km",
+        "brand",
+        "car_model",
+        "fuel",
+        "seller_type",
+        "transmission",
+        "owner"
+    ],
+    "training_records": 2861,
+    "testing_records": 716,
+    "metrics": {
+        "Model": "Linear Regression",
+        "CV_RMSE": 234975.3761844643,
+        "MAE": 97208.33646733133,
+        "MSE": 58367170068.14357,
+        "RMSE": 241592.9843106864,
+        "R2": 0.8188105352857609
+    }
+}
