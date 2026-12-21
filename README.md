@@ -114,12 +114,8 @@ this repository.
 5. Place it inside the data/ directory.
 
 ### Dataset-Derived Outputs and Licensing
-
-The visualizations, statistical summaries and model
-evaluation results in this project contain information
-derived from the Vehicle dataset published by Nehal
-Birla and collaborators on Kaggle.
-
+The dataset license is separate from the licensing
+of the project's independently developed source code.
 Original dataset:
 https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho
 
@@ -321,15 +317,19 @@ AutoValue-AI/
 │
 ├── .streamlit/
 │   └── config.toml
-├── data/
+├── data/                 # Created locally
 ├── models/
+│   └── model_metadata.json
 ├── outputs/
+│   ├── ATTRIBUTION.md
+│   └── Generated analytical outputs
 ├── screenshots/
 │   ├── data_insights/
 │   ├── predictions/
 │   ├── homepage.jpeg
 │   └── model_performance.png
 │
+├── add_attribution.py
 ├── app.py
 ├── eda.py
 ├── features.py
@@ -339,7 +339,6 @@ AutoValue-AI/
 ├── .gitignore
 └── README.md
 ```
-
 ## 💻 Installation and Execution
 
 ### 1. Clone the repository
