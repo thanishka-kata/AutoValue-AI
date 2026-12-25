@@ -23,7 +23,6 @@ st.set_page_config(
 
 BASE_DIR = Path(__file__).resolve().parent
 
-DATA_DIR = BASE_DIR / "data"
 MODEL_DIR = BASE_DIR / "models"
 OUTPUT_DIR = BASE_DIR / "outputs"
 
@@ -39,10 +38,9 @@ def load_model():
 
 
 @st.cache_data
-def load_data():
-    return pd.read_csv(
-        DATA_DIR / "cleaned_car_data.csv"
-    )
+def load_deployment_metadata():
+    with open(MODEL_DIR / "deployment_metadata.json", encoding="utf-8") as file:
+        return json.load(file)
 
 
 @st.cache_data
@@ -56,14 +54,14 @@ def load_metadata():
 
 try:
     model = load_model()
-    df = load_data()
+    deployment = load_deployment_metadata()
     metadata = load_metadata()
 
 except Exception as error:
     st.error(f"Unable to load project files: {error}")
     st.info(
-        "Run eda.py and train_optimized.py "
-        "before launching the application."
+        "Required model and deployment metadata files are missing or incompatible. "
+        "See the project README for setup instructions."
     )
     st.stop()
 
@@ -183,7 +181,7 @@ col1, col2, col3, col4 = st.columns(4)
 
 col1.metric(
     "Dataset Records",
-    f"{len(df):,}"
+    f"{deployment['dataset_records']:,}"
 )
 
 col2.metric(
@@ -227,7 +225,7 @@ with tab1:
         "a model-based price estimate."
     )
 
-    vehicle_data = engineer_features(df)
+    vehicle_catalogue = deployment["vehicle_catalogue"]
 
     left, right = st.columns(2)
 
@@ -236,24 +234,21 @@ with tab1:
         brand = st.selectbox(
             "Car Brand",
             sorted(
-                vehicle_data["brand"].unique()
+                vehicle_catalogue.keys()
             )
         )
 
-        available_cars = vehicle_data.loc[
-            vehicle_data["brand"] == brand,
-            "name"
-        ]
+        available_cars = vehicle_catalogue[brand]
 
         car_name = st.selectbox(
             "Car Model",
-            sorted(available_cars.unique())
+            sorted(available_cars)
         )
 
         year = st.number_input(
             "Manufacturing Year",
-            min_value=int(df["year"].min()),
-            max_value=int(df["year"].max()),
+            min_value=int(deployment["min_year"]),
+            max_value=int(deployment["max_year"]),
             value=2015,
             step=1
         )
@@ -261,7 +256,7 @@ with tab1:
         km_driven = st.number_input(
             "Kilometers Driven",
             min_value=1,
-            max_value=int(df["km_driven"].max()),
+            max_value=int(deployment["max_km_driven"]),
             value=50000,
             step=1000
         )
@@ -270,22 +265,22 @@ with tab1:
 
         fuel = st.selectbox(
             "Fuel Type",
-            sorted(df["fuel"].unique())
+            sorted(deployment["fuel_types"])
         )
 
         transmission = st.selectbox(
             "Transmission",
-            sorted(df["transmission"].unique())
+            sorted(deployment["transmission_types"])
         )
 
         seller_type = st.selectbox(
             "Seller Type",
-            sorted(df["seller_type"].unique())
+            sorted(deployment["seller_types"])
         )
 
         owner = st.selectbox(
             "Ownership",
-            sorted(df["owner"].unique())
+            sorted(deployment["owner_types"])
         )
 
     st.divider()
@@ -369,7 +364,7 @@ with tab1:
                         ]
                     }),
                     hide_index=True,
-                    use_container_width=True
+                    width="stretch"
                 )
 
         except Exception as error:
@@ -400,17 +395,17 @@ with tab2:
 
     c1.metric(
         "Average Selling Price",
-        f'₹{df["selling_price"].mean():,.0f}'
+        f'₹{deployment["average_selling_price"]:,.0f}'
     )
 
     c2.metric(
         "Median Selling Price",
-        f'₹{df["selling_price"].median():,.0f}'
+        f'₹{deployment["median_selling_price"]:,.0f}'
     )
 
     c3.metric(
         "Average Distance Driven",
-        f'{df["km_driven"].mean():,.0f} km'
+        f'{deployment["average_km_driven"]:,.0f} km'
     )
 
     st.divider()
@@ -457,18 +452,16 @@ with tab2:
                 if image_path.exists():
                     st.image(
                         str(image_path),
-                        use_container_width=True
+                        width="stretch"
                     )
 
     st.divider()
 
-    with st.expander("View Cleaned Dataset"):
-
-        st.dataframe(
-            df,
-            use_container_width=True,
-            hide_index=True
-        )
+    with st.expander("Dataset Source and Attribution"):
+        st.write("Vehicle dataset by Nehal Birla and collaborators, sourced from Kaggle.")
+        st.markdown("[Original dataset](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho)")
+        st.markdown("Database: [ODbL v1.0](https://opendatacommons.org/licenses/odbl/1-0/). Contents: [DbCL v1.0](https://opendatacommons.org/licenses/dbcl/1-0/).")
+        st.write("This demo uses derived statistics and a vehicle catalogue. See the repository README for cleaning and reproduction instructions.")
 
 # --------------------------------------------------
 # TAB 3 - Model Performance
@@ -527,7 +520,7 @@ with tab3:
                 "RMSE": "{:,.2f}",
                 "R2": "{:.4f}"
             }),
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -550,7 +543,7 @@ with tab3:
                 OUTPUT_DIR /
                 "optimized_actual_vs_predicted.png"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     with c2:
@@ -562,7 +555,7 @@ with tab3:
                 OUTPUT_DIR /
                 "optimized_model_comparison.png"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     st.divider()
@@ -580,7 +573,7 @@ with tab3:
             OUTPUT_DIR /
             "feature_importance.png"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     st.warning(
@@ -662,7 +655,7 @@ Streamlit Application
 
     st.write("Original records: 4,340")
     st.write("Duplicate records removed: 763")
-    st.write(f"Cleaned records: {len(df):,}")
+    st.write(f"Cleaned records: {deployment['dataset_records']:,}")
 
     st.write(
         f'Training records: '
