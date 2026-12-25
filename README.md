@@ -1,6 +1,8 @@
 
 # 🚘 AutoValue AI
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://autovalue-ai-thanishka.streamlit.app)
+
 Machine learning-powered used car price prediction and vehicle data analytics application built using Python, Scikit-learn and Streamlit.
 
 ![Python](https://img.shields.io/badge/Python-3.13-blue)
